@@ -1,0 +1,7 @@
+Now wire the contract review into the existing upload flow.
+
+Add two columns to contracts: review_verdict (text) and review_findings (text).
+
+When a contract PDF is uploaded, after saving the file and creating the row with status processing, call extractContract(file) from src/lib/extractContract.ts. Save every field in its fields object onto that contract row, save verdict to review_verdict and the findings, one per line, to review_findings, and set the status to ready. Show the verdict as a badge and the findings as a list on the contract detail page. If it throws, set the status to failed and show the error message on the contract.
+
+Do not change the other column names. Do not change the Term Explainer page. Do not change src/routes/api/extract-contract.ts or src/lib/extractContract.ts.

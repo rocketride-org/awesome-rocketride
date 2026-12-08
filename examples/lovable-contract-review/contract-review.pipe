@@ -1,0 +1,42 @@
+{
+  "project_id": "d5b6f0c2-7a41-4c1e-9b8a-3f2e6c9d1a74",
+  "components": [
+    {"id": "webhook_1", "provider": "webhook", "name": "Webhook", "config": {"mode": "Source", "type": "webhook"}},
+    {"id": "parse_1", "provider": "parse", "name": "Parser", "config": {}, "input": [{"lane": "tags", "from": "webhook_1"}]},
+    {"id": "question_1", "provider": "question", "name": "Contract text", "config": {"type": "question"}, "input": [{"lane": "text", "from": "parse_1"}]},
+    {"id": "review_agent", "provider": "agent_rocketride", "name": "Contract reviewer",
+     "input": [{"lane": "questions", "from": "question_1"}],
+     "config": {"type": "agent_rocketride",
+       "agent_description": "Reviews a vendor contract against the legal ops playbook and returns its fields with a verdict.",
+       "instructions": [
+         "The question is the full text of a vendor contract.",
+         "First call tool_pipe_1.run_pipe with the contract text to extract its twelve fields.",
+         "Then call skills_1.load_skill with name contract-playbook and check every playbook rule against those fields.",
+         "Your final reply must be one JSON object and nothing else: {\"fields\": <the object run_pipe returned, unchanged>, \"verdict\": \"approve\" or \"negotiate\" or \"escalate\", \"findings\": [one short sentence per rule that applies, starting with the rule number]}."
+       ],
+       "max_waves": 6, "require_tool_call": true}},
+    {"id": "llm_gemini_1", "provider": "llm_gemini", "name": "Gemini (agent)", "config": {"profile": "gemini-3_1-flash-lite-preview", "gemini-3_1-flash-lite-preview": {"apikey": "${ROCKETRIDE_GEMINI_KEY}"}}, "control": [{"classType": "llm", "from": "review_agent"}]},
+    {"id": "memory_1", "provider": "memory_internal", "name": "Memory", "config": {"type": "memory_internal"}, "control": [{"classType": "memory", "from": "review_agent"}]},
+    {"id": "skills_1", "provider": "tool_skills", "name": "Playbook", "config": {"skills": [{"skillName": "", "skillDescription": "", "skillInstructions": "---\nname: contract-playbook\ndescription: The legal ops team's rules for reviewing a vendor contract. Use when deciding whether to approve, negotiate or escalate a contract.\n---\n\n# Contract review playbook\n\nCheck every rule against the contract's fields and cite the rule number for each finding.\n\n1. Payment terms: net 30 or shorter is standard. Anything longer than net 30 means negotiate.\n2. Approval: a total value above 250,000 USD needs VP approval, so escalate.\n3. Renewal: auto-renewal is allowed only with a non-renewal notice period of at least 60 days. A shorter notice period means negotiate.\n4. Liability: the liability cap must be at least the fees paid in the last 12 months. A lower or missing cap means negotiate.\n5. Governing law: Delaware or New York. Any other governing law means escalate.\n\nVerdict: escalate if any rule says escalate; otherwise negotiate if any rule says negotiate; otherwise approve.\n"}]}, "control": [{"classType": "tool", "from": "review_agent"}]},
+    {"id": "tool_pipe_1", "provider": "tool_pipe", "name": "Extract fields", "config": {"type": "tool_pipe", "tool_description": "Extracts a contract's twelve fields (parties, type, dates, term, value, payment terms, notice period, auto-renew, governing law, liability cap, signatories) from its text and returns them as JSON.", "return_type": "answers"}, "control": [{"classType": "tool", "from": "review_agent"}]},
+    {"id": "extract_data_1", "provider": "extract_data", "name": "Data Extractor",
+     "input": [{"lane": "text", "from": "tool_pipe_1"}],
+     "config": {"profile": "default", "default": {"fields": [
+       {"column": "party_a", "type": "text"},
+       {"column": "party_b", "type": "text"},
+       {"column": "agreement_type", "type": "text"},
+       {"column": "effective_date", "type": "date"},
+       {"column": "term_months", "type": "int"},
+       {"column": "total_value_usd", "type": "decimal"},
+       {"column": "payment_terms", "type": "text"},
+       {"column": "notice_period_days", "type": "int"},
+       {"column": "auto_renew", "type": "text"},
+       {"column": "governing_law", "type": "text"},
+       {"column": "liability_cap", "type": "text"},
+       {"column": "signatories", "type": "text"}
+     ]}}},
+    {"id": "llm_gemini_2", "provider": "llm_gemini", "name": "Gemini (extraction)", "config": {"profile": "gemini-3_1-flash-lite-preview", "gemini-3_1-flash-lite-preview": {"apikey": "${ROCKETRIDE_GEMINI_KEY}"}}, "control": [{"classType": "llm", "from": "extract_data_1"}]},
+    {"id": "response_answers_2", "provider": "response_answers", "name": "Fields", "config": {"laneName": "answers"}, "input": [{"lane": "answers", "from": "extract_data_1"}]},
+    {"id": "response_answers_1", "provider": "response_answers", "name": "Review", "config": {"laneName": "review"}, "input": [{"lane": "answers", "from": "review_agent"}]}
+  ]
+}

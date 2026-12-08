@@ -1,0 +1,17 @@
+Build a contract review workspace for a small legal ops team.
+
+Users sign up and log in with email and password. Each user sees only their own contracts.
+
+The main screen is a list of uploaded contracts showing the two parties, agreement type, total value and effective date. A prominent Upload Contract button opens a dialog to pick a PDF.
+
+Clicking a contract opens a detail page showing all of its extracted terms in a clean two-column layout. Each contract shows a status badge: processing, ready or failed.
+
+Store contracts in a table using exactly these column names and types, because an external extraction service will populate them and the names have to match:
+
+party_a (text), party_b (text), agreement_type (text), effective_date (date), term_months (integer), total_value_usd (numeric), payment_terms (text), notice_period_days (integer), auto_renew (text), governing_law (text), liability_cap (text), signatories (text)
+
+Keep auto_renew as text, not a boolean. It holds phrases like "Yes, successive twelve month periods", not just yes or no.
+
+When a PDF is uploaded, save the file and create the contract row with a processing status and those fields empty. I will wire the extraction service in myself afterwards.
+
+Use a restrained professional style: neutral greys, one accent colour, generous whitespace, no gradients.
