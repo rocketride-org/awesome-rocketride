@@ -1,0 +1,15 @@
+# Published Lovable app (clause-compass-workspace.lovable.app, TanStack Start on Lovable hosting), signed-in upload of samples/acme-msa.pdf through the Upload contract dialog
+# Agent started with start_agent.py (client.use(..., ttl=0)); secrets ROCKETRIDE_WEBHOOK_URL and ROCKETRIDE_PUBLIC_KEY set in Lovable Secrets, then published.
+
+2026-12-04 about 21:41Z  first attempt: POST /api/extract-contract -> 502 in 0.99 s, row "Failed: The agent returned no review."
+  Cause: the agent had been started with `rocketride start` at 21:23:21Z, served its last request at about 21:24Z, and stopped itself at 21:38:29Z, the documented 15-minute idle timeout
+  (get_task_status: status Stopped, "Thread globally cancelled"). The stopped run's webhook answered HTTP 200 with
+  {"objects":{"file":{"status":"Error","error":{"message":"Task was stopped"}}}}.
+  Unauthenticated POST to the live route: HTTP 401 "Sign in to upload contracts."
+
+2026-12-04T21:47:28Z  after restarting with start_agent.py (new pk_ key, secret updated, republished):
+  POST /api/extract-contract -> HTTP 200 in 10.774 s (browser fetch timing)
+  Row: Ready. Badge: Escalate. Findings:
+    1. Payment terms are net 45, which exceeds the standard of net 30.
+    2. The total contract value of 486,000 USD exceeds the 250,000 USD threshold requiring VP approval.
+  Fields: Acme Corporation / Northwind Analytics, Inc. / Master Services Agreement / effective date shown Mar 13, 2026 (stored 2026-03-14; the list and detail pages still have the UTC date bug) / 24 / $486,000 / net forty-five (45) days / 60 / Yes, successive twelve (12) month periods / Delaware / Total fees paid or payable by Acme in the twelve (12) months preceding the event giving rise to the claim / Dana Whitfield (VP, Procurement) for Acme Corporation; Marcus Ellery (Chief Executive Officer) for Northwind Analytics, Inc.

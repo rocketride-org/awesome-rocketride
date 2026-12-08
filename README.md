@@ -27,9 +27,16 @@
 
 ## Contents
 
+- [Official examples](#official-examples)
 - [Demos \& Examples](#demos--examples)
 - [Contributing](#contributing)
 - [License](#license)
+
+## Official examples
+
+Maintained examples with full runnable code, setup instructions and logs from real runs. See [examples/](examples/).
+
+- [Lovable contract review agent](examples/lovable-contract-review) - A Lovable app that sends each uploaded contract PDF to a RocketRide agent (webhook, parser, field extraction, playbook skill, Gemini) and saves the verdict. Walkthrough: [How to Add an AI Agent to a Lovable App](https://joshuarocket.hashnode.dev/how-to-add-an-ai-agent-to-a-lovable-app).
 
 ## Demos & Examples
 

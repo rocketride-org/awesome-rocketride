@@ -32,6 +32,18 @@ Before submitting, make sure all of the following are true:
 - [ ] Entry follows the exact format above
 - [ ] Link is not a duplicate
 
+## Official examples
+
+Maintainers add full examples under `examples/<name>/`, for instance to back a blog post. Each example folder needs:
+
+- A `README.md` with setup steps and the environment variables it uses
+- The `.pipe` file
+- Sample input
+- A `.env.example` listing every variable, with no real values
+- Logs from a real run
+
+No secrets, keys or tokens in any file.
+
 ## Review process
 
 Maintainers will review and leave feedback or merge within a reasonable time. No SLA guaranteed.
